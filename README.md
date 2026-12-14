@@ -1,11 +1,9 @@
 # Dicee
 
-[Launch the demo](https://shun-planet.github.io/Dicee/)
+[View live demo](https://shun-planet.github.io/Dicee/)
 
-A two-player dice game built with HTML, CSS and JavaScript. Download the project and open **index.html** in a browser.
+A two-player game built with CSS dice, animated rolls and a five-point scoreboard. Ties keep the score unchanged. The five most recent rolls appear below the controls. The [original version](dicee.html) is preserved.
 
-**Roll dice** rolls once for both players. The higher roll earns a point. Ties leave the score unchanged. The game locks at five points until **New match** resets both scores.
+## Local preview
 
-The new version uses native buttons and announces the roll, winner and score to screen readers. It runs offline with no dependencies.
-
-[Original version](dicee.html) · [New match mode](index.html)
+Download the repository and open `index.html` in a browser. No build step is required.
