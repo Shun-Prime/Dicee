@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dicee | First to five</title>
+<style>
+*{box-sizing:border-box}body{background:#14142b;color:#fff8ed;font:18px system-ui;text-align:center;margin:0}main{margin:8vh auto;width:min(92%,620px)}small{letter-spacing:.23em;color:#f4c18d}h1{font:italic bold clamp(56px,12vw,96px) Georgia;margin:16px}section{display:flex;gap:14px}article{flex:1;padding:24px 4px;background:#232344;border:1px solid #41416a;border-radius:22px}article:last-child{color:#ffba95}b{display:block;font-size:36px}span{display:block;font:clamp(84px,20vw,140px)/1.2 "Segoe UI Symbol",sans-serif}button{font:inherit;cursor:pointer;border:0;border-radius:40px;padding:14px 22px;margin:8px 2px;background:#ffba95;color:#191932;font-weight:bold}button+button{color:white;background:transparent;border:1px solid #8989ad}button:disabled{opacity:.5;cursor:default}p{min-height:3em;display:grid;place-items:center}button:focus-visible{outline:3px solid white;outline-offset:4px}
+</style>
+<main><small>TWO PLAYERS / FIRST TO FIVE</small><h1>Dicee</h1>
+<section><article>Player 1<span aria-hidden="true">⚀</span><b>0</b></article><article>Player 2<span aria-hidden="true">⚀</span><b>0</b></article></section>
+<p role="status">Roll both dice to begin.</p><button id="roll">Roll dice</button><button id="reset">New match</button></main>
+<script>
+const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const roll=document.querySelector('#roll');
+const statusLine=document.querySelector('p');
+const scores=[0,0];
+function draw(values){
+  document.querySelectorAll('article').forEach((card,i)=>{
+    card.querySelector('span').textContent=faces[values[i]-1];
+    card.querySelector('b').textContent=scores[i];
+  });
+}
+function die(){return Math.floor(Math.random()*6)+1}
+roll.onclick=()=>{
+  const a=die(),b=die();
+  let result='Draw. Roll again.';
+  if(a!==b){
+    const winner=a>b?0:1;
+    roll.disabled=++scores[winner]===5;
+    result='Player '+(winner+1)+' wins the '+(roll.disabled?'match!':'round.');
+  }
+  draw([a,b]);
+  statusLine.textContent=a+' vs '+b+'. '+result+' Score '+scores.join(' to ')+'.';
+};
+document.querySelector('#reset').onclick=()=>{
+  scores.fill(0);
+  draw([1,1]);
+  statusLine.textContent='Roll both dice to begin.';
+  roll.disabled=false;
+  roll.focus();
+};
+</script></html>
