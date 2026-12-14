@@ -1,41 +1,347 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dicee | First to five</title>
-<style>
-*{box-sizing:border-box}body{background:#14142b;color:#fff8ed;font:18px system-ui;text-align:center;margin:0}main{margin:8vh auto;width:min(92%,620px)}small{letter-spacing:.23em;color:#f4c18d}h1{font:italic bold clamp(56px,12vw,96px) Georgia;margin:16px}section{display:flex;gap:14px}article{flex:1;padding:24px 4px;background:#232344;border:1px solid #41416a;border-radius:22px}article:last-child{color:#ffba95}b{display:block;font-size:36px}span{display:block;font:clamp(84px,20vw,140px)/1.2 "Segoe UI Symbol",sans-serif}button{font:inherit;cursor:pointer;border:0;border-radius:40px;padding:14px 22px;margin:8px 2px;background:#ffba95;color:#191932;font-weight:bold}button+button{color:white;background:transparent;border:1px solid #8989ad}button:disabled{opacity:.5;cursor:default}p{min-height:3em;display:grid;place-items:center}button:focus-visible{outline:3px solid white;outline-offset:4px}
-</style>
-<main><small>TWO PLAYERS / FIRST TO FIVE</small><h1>Dicee</h1>
-<section><article>Player 1<span aria-hidden="true">⚀</span><b>0</b></article><article>Player 2<span aria-hidden="true">⚀</span><b>0</b></article></section>
-<p role="status">Roll both dice to begin.</p><button id="roll">Roll dice</button><button id="reset">New match</button></main>
-<script>
-const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
-const roll=document.querySelector('#roll');
-const statusLine=document.querySelector('p');
-const scores=[0,0];
-function draw(values){
-  document.querySelectorAll('article').forEach((card,i)=>{
-    card.querySelector('span').textContent=faces[values[i]-1];
-    card.querySelector('b').textContent=scores[i];
-  });
-}
-function die(){return Math.floor(Math.random()*6)+1}
-roll.onclick=()=>{
-  const a=die(),b=die();
-  let result='Draw. Roll again.';
-  if(a!==b){
-    const winner=a>b?0:1;
-    roll.disabled=++scores[winner]===5;
-    result='Player '+(winner+1)+' wins the '+(roll.disabled?'match!':'round.');
-  }
-  draw([a,b]);
-  statusLine.textContent=a+' vs '+b+'. '+result+' Score '+scores.join(' to ')+'.';
-};
-document.querySelector('#reset').onclick=()=>{
-  scores.fill(0);
-  draw([1,1]);
-  statusLine.textContent='Roll both dice to begin.';
-  roll.disabled=false;
-  roll.focus();
-};
-</script></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dicee | First to five</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&display=swap"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #072f2a;
+        color: #fff0cf;
+        font:
+          17px "Space Grotesk",
+          sans-serif;
+        background-image: repeating-linear-gradient(
+          45deg,
+          transparent 0 6px,
+          #fff03b04 6px 8px
+        );
+      }
+      main {
+        width: min(94%, 880px);
+        margin: 3vh auto;
+        padding: 24px clamp(14px, 4vw, 54px) 32px;
+        background: radial-gradient(ellipse at 45% 25%, #146552, #084439);
+        border: 2px solid #d1af68;
+        border-radius: 42px;
+        box-shadow:
+          inset 0 0 0 6px #073d34,
+          inset 0 0 0 7px #bf9b59,
+          0 22px 60px #001f19;
+        text-align: center;
+      }
+      header,
+      section,
+      .actions,
+      .track {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 4px 4px 0;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      h1 {
+        font:
+          clamp(62px, 10vw, 118px) / 0.98 "Archivo Black",
+          sans-serif;
+        letter-spacing: -0.09em;
+        transform: rotate(-5deg);
+        margin: 4px 0 16px;
+        color: #ffda79;
+        text-shadow:
+          0 4px #991e35,
+          0 9px #3d2023;
+      }
+      small {
+        letter-spacing: 0.28em;
+        font-weight: bold;
+      }
+      section {
+        justify-content: center;
+        margin: 22px 0;
+      }
+      article {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        justify-items: center;
+        gap: 15px;
+      }
+      .die {
+        width: clamp(86px, 16vw, 152px);
+        aspect-ratio: 1;
+        border-radius: 20%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        padding: 12%;
+        background: #ffefd3;
+        box-shadow:
+          inset 2px 4px 5px #fff9,
+          0 8px #cfb690,
+          0 18px 22px #032e26;
+        transform: rotate(-10deg);
+        margin: 13px 0 18px;
+        box-sizing: border-box;
+        padding: clamp(12px, 2.2vw, 21px);
+      }
+      article + em + article .die {
+        background: #ee544c;
+        box-shadow:
+          inset 3px 3px 6px #ffbd9477,
+          0 8px #a52b33,
+          0 18px 22px #032e26;
+        transform: rotate(12deg);
+      }
+      i {
+        border-radius: 100%;
+        background: #202627;
+        box-shadow: inset 1px 3px 4px #0006;
+        margin: 10%;
+      }
+      article:last-child i {
+        background: #fff4d6;
+      }
+      em {
+        font: italic bold 27px Georgia;
+        color: #dfc18c;
+      }
+      b {
+        font:
+          42px/1 "Archivo Black",
+          sans-serif;
+      }
+      .track {
+        gap: 6px;
+      }
+      .track span {
+        width: clamp(14px, 3vw, 27px);
+        height: 8px;
+        border-radius: 12px;
+        background: #022e25;
+      }
+      .track .on {
+        background: #ffdb82;
+      }
+      article strong {
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 14px;
+      }
+      p {
+        min-height: 1.6em;
+        margin: 14px auto 18px;
+      }
+      .actions {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        color: inherit;
+        border: none;
+        padding: 14px;
+        font:
+          700 16px "Space Grotesk",
+          sans-serif;
+      }
+      #roll {
+        background: #ffda79;
+        color: #202725;
+        border-radius: 40px;
+        box-shadow: 0 5px #b16b36;
+        padding: 16px 40px;
+        font-weight: 700;
+        font-size: 20px;
+      }
+      button:hover {
+        filter: brightness(1.15);
+      }
+      #roll:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+      #roll:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #reset {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #rounds {
+        margin: 28px auto 0;
+        border-top: 1px solid #ffecbc44;
+        padding: 16px 0 0;
+        font: 14px monospace;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      @keyframes tumble {
+        from {
+          transform: translateY(-10px) rotate(-135deg) scale(0.88);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .toss {
+          animation: tumble 0.32s ease-out;
+        }
+      }
+      @media (max-width: 480px) {
+        header {
+          font-size: 11px;
+        }
+        h1 {
+          margin-top: 28px;
+        }
+        main {
+          padding: 24px 14px;
+        }
+        section {
+          gap: 3px;
+        }
+        #roll {
+          padding: 14px 25px;
+        }
+        #rounds {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../Shun-planet/">↖ Portfolio</a
+        ><span id="round">Round 01</span>
+      </header>
+      <h1>Dicee</h1>
+      <small>FIRST TO FIVE</small>
+      <section>
+        <article>
+          <strong>Player 1</strong>
+          <div class="die"></div>
+          <b>0</b>
+          <div class="track"></div>
+        </article>
+        <em>vs</em>
+        <article>
+          <strong>Player 2</strong>
+          <div class="die"></div>
+          <b>0</b>
+          <div class="track"></div>
+        </article>
+      </section>
+      <p role="status">Roll both dice to begin.</p>
+      <div class="actions">
+        <button id="roll">Roll dice</button
+        ><button id="reset">New match</button>
+      </div>
+      <div id="rounds">Ties score no points.</div>
+    </main>
+    <script>
+      const faces = [
+        [5],
+        [1, 9],
+        [1, 5, 9],
+        [1, 3, 7, 9],
+        [1, 3, 5, 7, 9],
+        [1, 3, 4, 6, 7, 9],
+      ];
+      const scores = [0, 0],
+        results = [];
+      const roll = document.querySelector("#roll"),
+        statusLine = document.querySelector("p");
+      function draw(a, b) {
+        document.querySelectorAll("article").forEach((card, i) => {
+          const value = i === 0 ? a : b,
+            die = card.querySelector(".die");
+          die.setAttribute("role", "img");
+          die.setAttribute("aria-label", "Die showing " + value);
+          die.innerHTML = faces[value - 1]
+            .map(
+              (n) =>
+                '<i style="grid-area:' +
+                Math.ceil(n / 3) +
+                "/" +
+                (((n - 1) % 3) + 1) +
+                '"></i>',
+            )
+            .join("");
+          die.classList.remove("toss");
+          void die.offsetWidth;
+          die.classList.add("toss");
+          card.querySelector("b").textContent = scores[i];
+          card.querySelector(".track").innerHTML = Array.from(
+            { length: 5 },
+            (_, j) =>
+              '<span class="' + (scores[i] > j ? "on" : "") + '"></span>',
+          ).join("");
+        });
+        document.querySelector("#round").textContent = roll.disabled
+          ? "Full time"
+          : "Round " + String(results.length + 1).padStart(2, "0");
+        document.querySelector("#rounds").textContent = results.length
+          ? "Recent rolls   " + results.slice(-5).reverse().join("   /   ")
+          : "Ties score no points.";
+      }
+      function die() {
+        return Math.floor(Math.random() * 6) + 1;
+      }
+      roll.onclick = () => {
+        const a = die(),
+          b = die();
+        results.push(a + "–" + b);
+        let result = "Draw. Roll again.";
+        if (a !== b) {
+          const player = a > b ? 0 : 1;
+          roll.disabled = ++scores[player] === 5;
+          result =
+            "Player " +
+            (player + 1) +
+            " wins the " +
+            (roll.disabled ? "match!" : "round.");
+        }
+        draw(a, b);
+        statusLine.textContent =
+          a +
+          " vs " +
+          b +
+          ". " +
+          result +
+          " Score " +
+          scores.join(" to ") +
+          ".";
+      };
+      document.querySelector("#reset").onclick = () => {
+        scores.fill(0);
+        results.length = 0;
+        roll.disabled = false;
+        draw(5, 3);
+        statusLine.textContent = "Roll both dice to begin.";
+        roll.focus();
+      };
+      draw(5, 3);
+    </script>
+  </body>
+</html>
